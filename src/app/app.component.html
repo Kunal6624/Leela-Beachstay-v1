@@ -1,6 +1,9 @@
 <header class="nav" [class.solid]="scrolled()">
-  <a href="#top" class="logo">🌴 Leela<b>BeachStay</b></a>
-  <nav>@for (n of nav; track n[1]) { <a [href]="'#' + n[1]">{{ n[0] }}</a> }</nav>
+  <a href="#top" class="logo">🌴 Leela<b class="logo-name">BeachSide Stay</b></a>
+  <nav [class.mobile-open]="menuOpen()">@for (n of nav; track n[1]) { <a [href]="'#' + n[1]" (click)="closeMenu()">{{ n[0] }}</a> }</nav>
+  <button class="menu-toggle" type="button" (click)="toggleMenu()" [attr.aria-label]="menuOpen() ? 'Close navigation menu' : 'Open navigation menu'" [attr.aria-expanded]="menuOpen()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
   <button class="mode" (click)="toggle()" [attr.aria-label]="theme() === 'light' ? 'Switch to night mode' : 'Switch to day mode'">
     <span class="ic" [class.night]="theme() === 'dark'">{{ theme() === 'light' ? '☀️' : '🌙' }}</span>
     <span class="lbl">{{ theme() === 'light' ? 'Day' : 'Night' }}</span>
@@ -13,12 +16,14 @@
     @for (h of heroImgs; track h.src; let i = $index) { <div class="s" [class.on]="idx() === i" [style.background]="bg(h.src, '#0b2a4a,#f2a65a', 1800, h.pos)"></div> }
   </div>
   <div class="hero-in">
-    <p class="kick">Discover • Stay • Unwind</p>
     <h1>@for (w of words; track w; let i = $index) { <span class="w"><i [style.--i]="i">{{ w }}</i></span> } <span class="w"><em [style.--i]="4">Here</em></span></h1>
     <p class="lead">Comfortable rooms, golden sunsets and sea breeze, two minutes from the sand.</p>
-    <div class="row">
+    <div class="row hero-actions">
       <a class="btn white" href="#rooms">Explore rooms</a>
-      <a class="btn glass" [href]="hello" target="_blank" rel="noopener">Book on WhatsApp</a>
+      <a class="btn wa hero-chat" [href]="hello" target="_blank" rel="noopener">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.3.6 4.4 1.7 6.3L3 29l7.4-2c1.8 1 3.8 1.5 5.8 1.5 7 0 12.6-5.6 12.6-12.5S23 3 16 3zm0 22.8c-1.9 0-3.7-.5-5.2-1.5l-.4-.2-4.4 1.2 1.2-4.3-.3-.4a10.2 10.2 0 0 1-1.6-5.5C5.3 9.5 10.1 5 16 5s10.7 4.6 10.7 10.4S21.9 25.8 16 25.8zm5.9-7.7c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.5c.1-.1.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.2 3.3 5.3 4.6 3.1 1.3 3.1.9 3.6.8.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5l-.5-.3z"/></svg>
+        Chat now
+      </a>
     </div>
   </div>
   <div class="sea" aria-hidden="true">
@@ -44,16 +49,19 @@
 <section id="about" class="sec">
   <div class="split">
     <div reveal class="collage">
-      <div class="c c1" role="button" tabindex="0" (click)="show(aboutImgs, 0)" (keydown.enter)="show(aboutImgs, 0)"><div class="ph" [style.background]="bg(aboutImgs[0], '#0f6e8c,#2bd4c0', 900, 'center 60%')"></div></div>
-      <div class="c c2" role="button" tabindex="0" (click)="show(aboutImgs, 1)" (keydown.enter)="show(aboutImgs, 1)"><div class="ph" [style.background]="bg(aboutImgs[1], '#0f6e8c,#f2a65a', 700)"></div></div>
-      <div class="c c3" role="button" tabindex="0" (click)="show(aboutImgs, 2)" (keydown.enter)="show(aboutImgs, 2)"><div class="ph" [style.background]="bg(aboutImgs[2], '#2f7a4d,#9ad66f', 700)"></div></div>
+      @for (img of aboutImgs; track img; let i = $index) {
+        <div class="c" [class.c1]="i === 0" role="button" tabindex="0" (click)="show(aboutImgs, i)" (keydown.enter)="show(aboutImgs, i)" [attr.aria-label]="'View property photo ' + (i + 1)">
+          <div class="ph" [style.background]="bg(img, '#0f6e8c,#2bd4c0', i === 0 ? 900 : 700, i === 0 ? 'center 60%' : 'center')"></div>
+        </div>
+      }
       <span class="badge">Where guests become family</span>
     </div>
     <div reveal [style.--d]="'.15s'">
       <p class="eyebrow">Welcome to {{ name }}</p>
       <h2>A quiet home among the palms</h2>
-      <p class="txt">{{ name }} is a small, family-run guest house tucked between coconut palms and banana groves, a short walk from the beach. Everything is made for slow, easy holidays: a sparkling pool, a lawn strung with fairy lights and cosy rooms with balconies.</p>
-      <p class="txt">Mornings begin with chai on the lawn and a fresh breakfast. Afternoons belong to the pool, and evenings are for dinner under the lights. Our hosts are always around to suggest beaches, cafes and day trips, because here guests really do become family.</p>
+      <p class="txt">Welcome to {{ name }}, a family-run guest house established in 2022, where every guest is welcomed with warmth and genuine care. Nestled between coconut palms and banana groves, just a short walk from the beach, we offer a peaceful escape to relax and feel at home.</p>
+      <p class="txt">We believe a memorable holiday shouldn't come with an expensive price tag. That's why we focus on clean and comfortable rooms, freshly prepared meals, personal attention and honest pricing, ensuring you get more than just a place to stay. Whether it's helping you discover hidden local beaches, recommending the best nearby spots or simply sharing a cup of chai, we're here to make your stay comfortable, memorable and worthwhile.</p>
+      <p class="txt">At {{ name }}, we don't just offer accommodation; we build relationships. You arrive as a guest and leave as family.</p>
       <ul class="pts">@for (p of aboutPoints; track p) { <li>{{ p }}</li> }</ul>
           </div>
   </div>
@@ -64,10 +72,10 @@
 </section>
 
 <section id="rooms" class="sec alt">
-  <div reveal class="head"><p class="eyebrow">Rooms &amp; rates</p><h2>Silver, Gold &amp; Premium</h2><p class="sub">Per night for two guests. Tap a room to see all its photos and details.</p></div>
+  <div reveal class="head"><p class="eyebrow rooms-eyebrow">Rooms &amp; rates</p><p class="sub">Per night for two guests. Tap a room to see all its photos and details.</p></div>
   <div class="plans">
-    @for (r of rooms; track r.tier; let i = $index) {
-      <article reveal class="plan" [class.pop]="i === 1" [style.--c1]="r.c1" [style.--c2]="r.c2" [style.--ct]="r.ct" [style.--d]="i * 0.15 + 's'">
+    @for (r of rooms; track r.tier) {
+      <article reveal class="plan single-plan" [style.--c1]="r.c1" [style.--c2]="r.c2" [style.--ct]="r.ct">
         <div class="pimg" role="button" tabindex="0" (click)="openRoom(r)" (keydown.enter)="openRoom(r)" [attr.aria-label]="'View ' + r.tier + ' room photos'">
           <div class="ph" [style.background]="bg(r.imgs[0], '#0f6e8c,#2bd4c0', 800, r.pos)"></div>
           <span class="chip">{{ r.icon }} {{ r.tier }}</span><span class="rate">★ {{ r.rating }}</span>
@@ -78,7 +86,7 @@
           <p class="txt2">{{ r.blurb }}</p>
           <div class="pr"><b [attr.data-count]="r.price" data-prefix="₹">₹0</b><small>/night</small></div>
           <ul class="ft">@for (f of r.feats; track f) { <li>{{ f }}</li> }</ul>
-          <div class="btns"><button class="btn ghost sm" (click)="openRoom(r)">Photos &amp; details</button><a class="btn sm" [href]="room(r.tier + ' room')" target="_blank" rel="noopener">Enquire</a></div>
+          <div class="btns"><button class="btn ghost sm" (click)="openRoom(r)">View {{ r.imgs.length }} photos</button><a class="btn sm" [href]="room(r.tier + ' room')" target="_blank" rel="noopener">Enquire</a></div>
         </div>
       </article>
     }
@@ -87,84 +95,96 @@
 </section>
 
 <section id="food" class="sec">
-  <div reveal class="head"><p class="eyebrow">Food &amp; dining</p><h2>Fresh, home-style meals</h2><p class="sub">Served in our garden under the palms. Tap a photo to enlarge it.</p></div>
-  <div class="foods">
-    @for (f of foods; track f.t; let i = $index) {
-      <article reveal class="fd" [style.--d]="(i % 3) * 0.12 + 's'">
-        <div class="fimg" role="button" tabindex="0" (click)="show(foodImgs, i)" (keydown.enter)="show(foodImgs, i)" [attr.aria-label]="'Open ' + f.t + ' photo'">
-          <div class="ph" [style.background]="bg(f.img, f.g, 700)"></div><span class="ftag">{{ f.tag }}</span>
-        </div>
-        <div class="cb"><h3>{{ f.icon }} {{ f.t }}</h3><p class="time">🕐 {{ f.time }}</p><p class="txt2">{{ f.d }}</p>
-          <ul class="ft">@for (x of f.items; track x) { <li>{{ x }}</li> }</ul>
-          <p class="sp">⭐ <b>Speciality</b>{{ f.special }}</p></div>
-      </article>
-    }
+  <div reveal class="head"><p class="eyebrow food-eyebrow">Food &amp; dining</p><h2>Fresh, home-style meals</h2><p class="sub">Swipe through our kitchen favourites. Select a dish to read more.</p></div>
+  <div class="food-carousel" aria-label="Featured food dishes" (mouseenter)="setFoodHover(true)" (mouseleave)="setFoodHover(false)" (focusin)="pauseFoodAutoplay()" (touchstart)="onFoodTouchStart($event)" (touchend)="onFoodTouchEnd($event)" (touchcancel)="onFoodTouchCancel()" (wheel)="onFoodWheel($event)">
+    <div class="food-stack">
+      @for (f of foods; track f.t; let i = $index) {
+        <article class="food-slide" [class.is-active]="foodOffset(i) === 0" [class.is-prev]="foodOffset(i) === -1" [class.is-next]="foodOffset(i) === 1" [class.is-left]="foodOffset(i) < -1" [class.is-right]="foodOffset(i) > 1" [attr.aria-hidden]="foodOffset(i) < -1 || foodOffset(i) > 1 ? 'true' : null" [attr.inert]="foodOffset(i) < -1 || foodOffset(i) > 1 ? '' : null" [style.background]="bg(f.img, f.g, 1600)" role="button" tabindex="0" [attr.aria-label]="'Show ' + f.t" (click)="foodOffset(i) === 0 ? openFood(f) : setFoodSlide(i)" (keydown.enter)="foodOffset(i) === 0 ? openFood(f) : setFoodSlide(i)">
+          <h3>{{ f.icon }} {{ f.t }}</h3>
+        </article>
+      }
+    </div>
+    <div class="food-controls">
+      <div class="food-dots" aria-label="Choose a dish">
+        @for (f of foods; track f.t; let i = $index) {
+          <button type="button" [class.active]="foodIdx() === i" (click)="setFoodSlide(i)" [attr.aria-label]="'Show ' + f.t"></button>
+        }
+      </div>
+    </div>
   </div>
-  <div reveal class="fnotes">@for (n of foodNotes; track n) { <span>{{ n }}</span> }</div>
   <div reveal class="head" style="margin:5rem 0 2.5rem"><p class="eyebrow">Cuisines</p><h2>Flavours from our kitchen</h2><p class="sub">Tell us your taste and spice level and we cook it fresh.</p></div>
   <div class="cuis">
-    @for (c of cuisines; track c.name; let i = $index) {
-      <article reveal class="cu" [style.--d]="(i % 3) * 0.12 + 's'">
-        <div class="cuh"><span>{{ c.icon }}</span><div><h3>{{ c.name }}</h3><p class="time">{{ c.type }}</p></div></div>
-        <p class="txt2">{{ c.info }}</p>
-        <div class="dishes">@for (d of c.dishes; track d) { <span>{{ d }}</span> }</div>
-        <div class="spice" [attr.aria-label]="'Spice level ' + c.spice + ' of 5'">Spice <i>@for (k of [1, 2, 3, 4, 5]; track k) { <b [class.on]="k <= c.spice">🌶️</b> }</i></div>
-      </article>
+    @for (c of cuisines; track c.name) {
+      <div class="cuisine-group">
+        <article reveal class="cu" [class.compact-cuisine]="c.name === 'Continental' || c.name === 'Malvani & Konkani'">
+          <div class="cuh"><span>{{ c.icon }}</span><div><h3>{{ c.name }}</h3></div></div>
+        </article>
+        @if (c.name === 'Malvani & Konkani') {
+          <div class="malvani-loops">
+            @for (loop of malvaniLoops; track loop.title; let li = $index) {
+              <section class="malvani-category" [attr.aria-label]="loop.title + ' dishes'">
+                <h3>{{ loop.title }}</h3>
+                <div class="malvani-loop"><div class="malvani-track" [class.reverse]="li === 1">
+                  @for (copy of [0, 1]; track copy) {
+                    <div class="malvani-set" [attr.aria-hidden]="copy === 1 ? 'true' : null">
+                      @for (item of loop.dishes; track item.t) {
+                        <article class="malvani-card" [style.background]="bg(item.img, item.g, 1000)" role="button" [attr.tabindex]="copy === 1 ? -1 : 0" [attr.aria-label]="'Read about ' + item.t" (click)="openFood(item)" (keydown.enter)="openFood(item)" (keydown.space)="openFood(item); $event.preventDefault()"><h3>{{ item.icon }} {{ item.t }}</h3></article>
+                      }
+                    </div>
+                  }
+                </div></div>
+              </section>
+            }
+          </div>
+        }
+        @if (c.name === 'Continental') {
+          <section class="malvani-category continental-loop-box" aria-label="Continental dishes">
+            <h3>Continental favourites</h3>
+            <div class="malvani-loop"><div class="malvani-track">
+              @for (copy of [0, 1]; track copy) {
+                <div class="malvani-set" [attr.aria-hidden]="copy === 1 ? 'true' : null">
+                  @for (item of continentalCards; track item.t) {
+                    <article class="malvani-card" [style.background]="bg(item.img, item.g, 1000)" role="button" [attr.tabindex]="copy === 1 ? -1 : 0" [attr.aria-label]="'Read about ' + item.t" (click)="openFood(item)" (keydown.enter)="openFood(item)" (keydown.space)="openFood(item); $event.preventDefault()"><h3>{{ item.icon }} {{ item.t }}</h3></article>
+                  }
+                </div>
+              }
+            </div></div>
+          </section>
+        }
+      </div>
     }
   </div>
 </section>
 
 <section id="amenities" class="sec">
-  <div reveal class="head"><p class="eyebrow">Amenities</p><h2>Everything you need</h2></div>
+  <div reveal class="head"><p class="eyebrow amenities-eyebrow">Amenities</p><h2>Everything you need</h2></div>
   <div class="am">@for (a of amenities; track a[1]; let i = $index) { <div reveal class="amc" [style.--d]="i * 0.05 + 's'"><span>{{ a[0] }}</span>{{ a[1] }}</div> }</div>
 </section>
 
 <section id="gallery" class="sec alt">
-  <div reveal class="head"><p class="eyebrow">Gallery</p><h2>A peek at paradise</h2><p class="sub">{{ shown().length }} photos · tap any photo to view it full screen</p></div>
-  <div class="tabs">@for (c of cats(); track c) { <button [class.on]="cat() === c" (click)="setCat(c)">{{ c }}</button> }</div>
+  <div reveal class="head"><p class="eyebrow gallery-eyebrow">Gallery</p><h2>A peek at paradise</h2><p class="sub">{{ shown().length }} photos · tap any photo to view it full screen</p></div>
   <div class="gal">
-    @for (g of list(); track g.src; let i = $index) {
-      <button reveal class="gi" [class.big]="i % 10 === 0" [class.wide]="i % 10 === 5" [style.--d]="(i % 6) * 0.06 + 's'" [style.background]="bg(g.src, '#0f6e8c,#f2a65a', 900)" (click)="show(galImgs, i)" [attr.aria-label]="'Open photo: ' + g.cap"><span>{{ g.cap }}</span></button>
+    @for (g of list(); track g.id; let i = $index) {
+      <button reveal class="gi" [style.--d]="(i % 6) * 0.06 + 's'" [style.background]="bg(g.src, '#0f6e8c,#f2a65a', 900)" (click)="show(galImgs, i)" [attr.aria-label]="'Open photo: ' + g.cap"><span>{{ g.cap }}</span></button>
     }
   </div>
   @if (list().length < shown().length) { <div class="mid"><button class="btn ghost" (click)="loadMore()">Show more photos ({{ shown().length - list().length }} more)</button></div> }
 </section>
 
-<section class="sec" id="experiences">
-  <div reveal class="head"><p class="eyebrow">Experiences</p><h2>Make every day memorable</h2></div>
-  <div class="exp">
-    @for (e of experiences; track e[1]; let i = $index) {
-      <div reveal class="ex" role="button" tabindex="0" (click)="show(expImgs, i)" (keydown.enter)="show(expImgs, i)" [style.--d]="i * 0.1 + 's'"><div class="ph" [style.background]="bg(e[3], '#0f6e8c,#f2a65a', 700)"></div><div class="exc"><span>{{ e[0] }}</span><h3>{{ e[1] }}</h3><p>{{ e[2] }}</p></div></div>
-    }
-  </div>
-</section>
 
-<section class="sec alt">
-  <div class="split top">
-    <div reveal>
-      <p class="eyebrow">Good to know</p><h2>House info &amp; policies</h2>
-      <div class="pol">@for (p of policies; track p[1]) { <div><span>{{ p[0] }}</span><b>{{ p[1] }}</b><small>{{ p[2] }}</small></div> }</div>
-    </div>
-    <div reveal [style.--d]="'.15s'">
-      <p class="eyebrow">What's nearby</p><h2>Close to everything</h2>
-      <ul class="near">@for (n of nearby; track n[1]) { <li><span>{{ n[0] }}</span>{{ n[1] }}<em>{{ n[2] }}</em></li> }</ul>
-    </div>
-  </div>
-</section>
+
+
 
 <section id="reviews" class="sec">
-  <div reveal class="head"><p class="eyebrow">Guest reviews</p><h2>Loved by our guests</h2></div>
+  <div reveal class="head"><p class="eyebrow reviews-eyebrow">Guest reviews</p><h2>Loved by our guests</h2></div>
   <div class="rev">@for (v of reviews; track v.n; let i = $index) { <blockquote reveal [style.--d]="i * 0.12 + 's'"><div class="stars">★★★★★</div><p>“{{ v.t }}”</p><cite>{{ v.n }} <small>{{ v.c }}</small></cite></blockquote> }</div>
 </section>
 
-<section id="faq" class="sec alt">
-  <div reveal class="head"><p class="eyebrow">FAQ</p><h2>Questions? We have answers</h2></div>
-  <div reveal class="faq">@for (f of faqs; track f[0]) { <details><summary>{{ f[0] }}</summary><p>{{ f[1] }}</p></details> }</div>
-</section>
+
 
 <section id="location" class="sec">
-  <div reveal class="head"><p class="eyebrow">Location</p><h2>Find us</h2><p class="sub">{{ address }}</p></div>
-  <iframe reveal class="map" [src]="mapUrl" title="LEELA - BEACHSIDE STAY" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div reveal class="head"><p class="eyebrow location-eyebrow">Location</p><h2>Find us</h2><p class="sub">{{ address }}</p></div>
+  <iframe reveal class="map" [src]="mapUrl" title="LEELA - BEACHSIDE STAY, At. chikni, Revdanda - Murud Road, Chikani, Maharashtra" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
   <div class="row c"><a class="btn" [href]="'https://www.google.com/maps/search/?api=1&query=' + mapQuery" target="_blank" rel="noopener">Get directions</a>
     <a class="btn ghost" [href]="'tel:+' + phone">Call {{ phoneShow }}</a></div>
 </section>
@@ -186,12 +206,24 @@
     <button class="x" (click)="closeViewer()" aria-label="Close">✕</button>
   </div>
 }
+@if (selectedFood(); as f) {
+  <div class="modal food-modal" (click)="closeFood()">
+    <div class="food-detail" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="f.t + ' details'">
+      <button class="x" (click)="closeFood()" aria-label="Close">&times;</button>
+      <div class="food-detail-image" role="button" tabindex="0" [style.background]="bg(f.img, f.g, 1400)" [attr.aria-label]="'Open ' + f.t + ' photo full screen'" (click)="showFoodPhoto()" (keydown.enter)="showFoodPhoto()"><span class="food-image-hint">View photo</span></div>
+      <div class="food-detail-content">
+        <h3>{{ f.icon }} {{ f.t }}</h3>
+        <p class="food-blog">{{ f.blog }}</p>
+      </div>
+    </div>
+  </div>
+}
 @if (picked(); as r) {
   <div class="modal" (click)="closeRoom()">
     <div class="mbox" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="r.tier + ' room'" [style.--c1]="r.c1" [style.--c2]="r.c2" [style.--ct]="r.ct">
       <button class="x" (click)="closeRoom()" aria-label="Close">✕</button>
       <div class="mimg">
-        <div class="main" [style.background]="bg(r.imgs[pi()], '#0f6e8c,#2bd4c0', 1200)"></div>
+        <div class="main" role="button" tabindex="0" aria-label="Open full-screen photo" [style.background]="bg(r.imgs[pi()], '#0f6e8c,#2bd4c0', 1200)" (click)="showRoomPhoto()" (keydown.enter)="showRoomPhoto()"></div>
         @if (r.imgs.length > 1) { <button class="nv l" (click)="stepRoom(-1)" aria-label="Previous photo">‹</button><button class="nv r" (click)="stepRoom(1)" aria-label="Next photo">›</button> }
         <div class="thumbs">@for (m of r.imgs; track m; let k = $index) { <button [class.on]="pi() === k" [style.background]="bg(m, '#0f6e8c,#2bd4c0', 200)" (click)="pi.set(k)" [attr.aria-label]="'Photo ' + (k + 1)"></button> }</div>
       </div>
